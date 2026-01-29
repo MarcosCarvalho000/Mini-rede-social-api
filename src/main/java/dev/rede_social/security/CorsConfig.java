@@ -15,9 +15,7 @@ public class CorsConfig {
         CorsConfiguration config = new CorsConfiguration();
 
         config.setAllowedOrigins(List.of(
-            "http://localhost:3000",
-            "http://localhost:5173",
-            "http://192.168.0.102:5173"
+            "http://localhost:3000"
         ));
 
         config.setAllowedMethods(List.of(

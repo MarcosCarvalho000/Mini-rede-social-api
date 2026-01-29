@@ -18,9 +18,7 @@ import dev.rede_social.DTOs.user.UserDadosDTO;
 import dev.rede_social.models.Comment.Comment;
 import dev.rede_social.models.Post.Post;
 import dev.rede_social.models.User.Usuario;
-import dev.rede_social.models.media.Media;
 import dev.rede_social.repository.CommentRepository;
-import dev.rede_social.repository.MediaRepository;
 import dev.rede_social.repository.PostRepository;
 import dev.rede_social.repository.UsuarioRepository;
 import dev.rede_social.security.TokenService;
@@ -41,9 +39,6 @@ public class PostsService {
     @Autowired
     private CommentRepository commentRepository;
 
-    @Autowired
-    private MediaRepository mediaRepository;
-
     public ResponseDTO createPost(HttpServletRequest request, CreatePostDTO body) {
 
         try {
@@ -56,11 +51,9 @@ public class PostsService {
             String email = tokenService.validateToken(token);
             Usuario user = usuarioRepository.findByEmail(email);
             
-            Post post = new Post(body.content(), body.visibility(), user.getId(), body.midiaIds(), new Date());
+            Post post = new Post(body.content(), body.visibility(), new Date(), user);
 
             postRepository.save(post);
-            user.addPost(post.getId());
-            usuarioRepository.save(user);
 
             return new ResponseDTO(true, "post criado com sucesso.", post);
         } catch (Exception e) {
@@ -71,20 +64,11 @@ public class PostsService {
     public ResponseDTO getPost(Long id) {
         try {
             Post post = postRepository.findById(Objects.requireNonNull(id)).get();
-            Usuario user = usuarioRepository.findById(Objects.requireNonNull(post.getAuthor())).get();
+            Usuario user = post.getUser();
 
             UserDadosDTO author = new UserDadosDTO(user.getId(), user.getName(), user.getNameuser(), user.getAvatarUrl());
-            List<String> medias = new ArrayList<>();
-            for (Long idMedia : post.getMidiaIds()) {
-                try {
-                    Media media = mediaRepository.findById(Objects.requireNonNull(idMedia)).get();
-                    medias.add(media.getUuid());
-                } catch (Exception e) {
-                    // TODO: handle exception
-                }
-                
-            }
-            return new ResponseDTO(true, "", new DadosPostDTO(post.getId(),post.getContent(),author,medias,post.getLikes().size() , post.getComments().size(), post.getCreatedAt()));
+
+            return new ResponseDTO(true, "", new DadosPostDTO(post.getId(), post.getContent(), post.getVisibility(), author, post.getLikes().size(), post.getComments().size(), post.getCreatedAt()));
         } catch (Exception e) {
             return new ResponseDTO(false, "esse post não existe", null);
         }
@@ -102,7 +86,7 @@ public class PostsService {
             Usuario user = usuarioRepository.findByEmail(email);
 
             Post post = postRepository.findById(Objects.requireNonNull(id)).get();
-            if (post.getAuthor() == user.getId()) {
+            if (post.getUser().getId() == user.getId()) {
                 post.setContent(body.content());
                 post.setVisibility(body.visibility());
                 postRepository.save(post);
@@ -128,8 +112,7 @@ public class PostsService {
             Usuario user = usuarioRepository.findByEmail(email);
 
             Post post = postRepository.findById(Objects.requireNonNull(id)).get();
-            if (post.getAuthor() == user.getId()) {
-                user.delPost(id);
+            if (post.getUser().getId() == user.getId()) {
                 postRepository.delete(post);
                 return new ResponseDTO(true, "ok", null);
             } else return new ResponseDTO(false, "esse post não é seu", null);

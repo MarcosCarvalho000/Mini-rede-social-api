@@ -4,11 +4,16 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
+import dev.rede_social.models.User.Usuario;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -26,21 +31,22 @@ public class Post {
     private Long id;
     private String content;
     private String visibility;
-    private Long author;
-    @ElementCollection
-    private List<Long> midiaIds;
     @ElementCollection
     private List<Long> likes;
     @ElementCollection
     private List<Long> comments;
     private Date createdAt;
 
-    public Post(String content, String visibility, Long author, List<Long> midiaIds, Date createdAt) {
+    @ManyToOne
+    @JoinColumn(name = "usuario_id")
+    @JsonBackReference
+    private Usuario user;
+
+    public Post(String content, String visibility, Date createdAt, Usuario user) {
         this.content = content;
         this.visibility = visibility;
-        this.author = author;
-        this.midiaIds = midiaIds;
         this.createdAt = createdAt;
+        this.user = user;
         this.likes = new ArrayList<>();
         this.comments = new ArrayList<>();
 

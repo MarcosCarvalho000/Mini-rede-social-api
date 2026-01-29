@@ -8,11 +8,16 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import jakarta.persistence.ElementCollection;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
+import dev.rede_social.models.Post.Post;
+import dev.rede_social.models.followers.Followers;
+import dev.rede_social.models.following.Following;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -35,12 +40,18 @@ public class Usuario implements UserDetails {
     private UsuarioRole role;
     private String bio;
     private String avatarUrl;
-    @ElementCollection
-    private List<Long> followers;
-    @ElementCollection
-    private List<Long> following;
-    @ElementCollection
-    private List<Long> posts;
+    
+    @OneToMany(mappedBy = "user")
+    @JsonManagedReference
+    private List<Followers> followers;
+    
+    @OneToMany(mappedBy = "user")
+    @JsonManagedReference
+    private List<Following> following;
+    
+    @OneToMany(mappedBy = "user")
+    @JsonManagedReference
+    private List<Post> posts;
 
     public Usuario(String name, String nameuser, String email, String password) {
 
@@ -51,7 +62,6 @@ public class Usuario implements UserDetails {
         this.role = UsuarioRole.USER;
         this.followers = new ArrayList<>();
         this.following = new ArrayList<>();
-        this.posts = new ArrayList<>();
 
     }
 
@@ -86,32 +96,4 @@ public class Usuario implements UserDetails {
         return true;
     }
 
-    public int getFollowersCount() {
-        return followers.size();
-    }
-    public int getFollowingCount() {
-        return following.size();
-    }
-    public int getPostsCount() {
-        return posts.size();
-    }
-
-    public void addFollower(Long idFollower) {
-        followers.add(idFollower);
-    }
-    public void addFollowing(Long idFollowing) {
-        following.add(idFollowing);
-    }
-    public void addPost(Long idPost) {
-        posts.add(idPost);
-    }
-    public boolean delFollower(Long id) {
-        return followers.remove(id);
-    }
-    public boolean delFollowing(Long id) {
-        return following.remove(id);
-    }
-    public boolean delPost(Long id) {
-        return posts.remove(id);
-    }
 }
